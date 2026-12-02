@@ -5,7 +5,9 @@ import '../../domain/resources.dart';
 import '../../domain/story.dart';
 import '../format.dart';
 import '../game_controller.dart';
+import '../notifications.dart';
 import '../theme.dart';
+import '../visuals.dart';
 import 'info_button.dart';
 
 const storyHelp =
@@ -62,6 +64,10 @@ String activeEffectText(ActiveEffect e) => switch (e.type) {
   StoryEffectType.delayed => '${fmtAmount(e.value)} ${_resource(e.resource)} à recevoir',
   _ => '${_pct(e.value)} ${_resource(e.resource)}',
 };
+
+/// Vignette 16:9 d'un événement dans une feuille de détail.
+Widget storyThumbnail(String path) =>
+    GameImage(path: path, icon: Icons.auto_stories_outlined, width: 128, height: 72, radius: 10);
 
 String fmtHours(double h) =>
     h == h.roundToDouble() ? '${h.round()} h' : '${h.toStringAsFixed(1)} h';
@@ -144,14 +150,22 @@ class StoryBanner extends StatelessWidget {
     );
   }
 
+  /// Détail d'un effet en cours : description, effets tels qu'appliqués (officier compris),
+  /// vignette de l'événement.
   Future<void> _details(BuildContext context, StoryEventSpec? spec) {
     if (spec == null) return Future.value();
+    final state = controller.state;
+    final image = VisualsScope.of(context).story(spec.key);
     return InfoButton.show(
       context,
       title: spec.name,
+      image: image == null ? null : storyThumbnail(image),
       body: [
         spec.description,
-        for (final e in spec.effects) storyEffectText(controller.data, e),
+        for (final e in state.effects)
+          if (e.source == spec.key)
+            '${activeEffectText(e)} · encore ${fmtDuration(e.endsAt.difference(now))}',
+        ?officerLine(controller.data, spec, state),
       ].join('\n\n'),
     );
   }

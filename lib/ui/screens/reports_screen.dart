@@ -7,6 +7,7 @@ import '../format.dart';
 import '../game_controller.dart';
 import '../notifications.dart';
 import '../theme.dart';
+import '../visuals.dart';
 import '../widgets/combat_report.dart';
 import '../widgets/info_button.dart';
 import '../widgets/raid_banner.dart';
@@ -135,10 +136,15 @@ class _StoryTile extends StatelessWidget {
       onTap: () {
         final spec = controller.data.story.catalog[o.key];
         if (spec == null) return;
+        final image = VisualsScope.of(context).story(spec.key);
         InfoButton.show(
           context,
           title: spec.name,
-          body: [spec.description, ...storyOutcomeLines(controller.data, spec, o)].join('\n\n'),
+          image: image == null ? null : storyThumbnail(image),
+          body: [
+            spec.description,
+            ...storyOutcomeLines(controller.data, spec, o, state: controller.state),
+          ].join('\n\n'),
         );
       },
     );

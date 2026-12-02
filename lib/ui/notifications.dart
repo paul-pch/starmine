@@ -55,18 +55,23 @@ int queueCancelledNotificationId(QueuedOrder first) => first.id + 2000000;
 
 /// Lignes d'issue d'un événement (popover, journal) : option retenue, issue du pari, effets
 /// réellement appliqués (« Rien obtenu » si la branche tirée est vide). [verdict] faux : l'issue
-/// du pari est déjà dans le titre.
+/// du pari est déjà dans le titre. Avec [state], un bonus ou un malus est affiché tel
+/// qu'appliqué (officier lié compris), avec une ligne qui le signale.
 List<String> storyOutcomeLines(
   GameData data,
   StoryEventSpec spec,
   StoryOutcome o, {
   bool verdict = true,
+  GameState? state,
 }) {
   if (o.kind == StoryOutcomeKind.awaiting) return const [];
   final option = o.option == null || o.option! >= spec.options.length
       ? null
       : spec.options[o.option!].label;
-  final effects = outcomeEffects(spec, o);
+  final adjust = state != null && o.kind == StoryOutcomeKind.happened;
+  final effects = [
+    for (final e in outcomeEffects(spec, o)) adjust ? adjustedEffect(state, spec, e) : e,
+  ];
   return [
     if (option != null)
       o.kind == StoryOutcomeKind.defaulted
@@ -75,7 +80,20 @@ List<String> storyOutcomeLines(
     if (verdict && o.won != null) o.won! ? 'Pari réussi' : 'Pari raté',
     if (effects.isEmpty) 'Rien obtenu',
     for (final e in effects) storyEffectText(data, e),
+    if (adjust) ?officerLine(data, spec, state),
   ];
+}
+
+/// « Ingénieur niveau 2 : malus atténué de 20 % », ou `null` sans officier lié actif.
+String? officerLine(GameData data, StoryEventSpec spec, GameState state) {
+  final kind = spec.officer;
+  final f = officerShare(state, spec);
+  if (kind == null || f <= 0 || spec.kind == StoryKind.choice) return null;
+  final name = data.officers[kind]?.name ?? kind.name;
+  final pct = '${(f * 100).round()} %';
+  return spec.kind == StoryKind.malus
+      ? '$name niveau ${state.officers[kind]} : malus atténué de $pct'
+      : '$name niveau ${state.officers[kind]} : bonus prolongé de $pct';
 }
 
 /// Issue d'un pari, à la suite d'un texte (« · pari réussi »), vide sans pari.

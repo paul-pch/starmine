@@ -191,7 +191,7 @@ class _HomeShellState extends State<HomeShell> {
         },
         // Réponse : le texte d'histoire vient d'être lu, on montre l'issue seulement.
         body: o.kind == StoryOutcomeKind.answered ? '' : spec.description,
-        lines: storyOutcomeLines(_c.data, spec, o, verdict: false),
+        lines: storyOutcomeLines(_c.data, spec, o, verdict: false, state: _c.state),
         image: widget.visuals.withAmbiance(_c.ambiance).story(spec.key),
         content: awaiting
             ? Builder(
