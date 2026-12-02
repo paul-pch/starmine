@@ -92,7 +92,14 @@ Un effet : `type`, `resource`, `target`, `value`, `hours`, `unit` (`units`), `de
 
 - **Bandeau des événements** (sous le bandeau de raid) : « Décision : <nom> · <reste> ·
   Choisir », puis une ligne par effet en cours (nom, effet, temps restant, flèche verte ou
-  rouge) ; tap → texte d'histoire et effet chiffré.
+  rouge) ; tap → vignette de l'événement, texte d'histoire, effet tel qu'appliqué et temps
+  restant.
+- **Valeurs affichées** : un bonus ou un malus est montré tel qu'appliqué, officier lié
+  compris (tempête solaire −25 %, −15 % avec l'Ingénieur niveau 4), avec une ligne
+  « <officier> niveau N : malus atténué de X % » (ou « bonus prolongé »). Le journal
+  recalcule avec les officiers actuels : une entrée ancienne reflète le niveau du moment
+  de la consultation, pas celui de l'événement. Le détail d'une entrée du journal montre
+  aussi la vignette.
 - **Feuille de décision** : texte d'histoire, une carte par option (effets en clair, option
   par défaut signalée), bouton par option.
 - **Popover** quand un événement survient app ouverte (spec 10) : texte d'histoire et
