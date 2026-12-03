@@ -144,6 +144,7 @@ Map<String, Object?> encodeBase(PirateBase b) => {
   if (b.spy case final spy?)
     'spy': {
       'at': spy.at.millisecondsSinceEpoch,
+      'generation': ?spy.generation,
       if (spy.resources case final r?) 'resources': encodeResources(r),
       if (spy.ships case final u?) 'ships': encodeUnits(u),
       if (spy.defenses case final u?) 'defenses': encodeUnits(u),
@@ -170,6 +171,7 @@ PirateBase decodeBase(Map<String, Object?> m) {
         ? null
         : SpyReport(
             at: fromEpochMs(_int(spy, 'at')),
+            generation: spy['generation'] == null ? null : _int(spy, 'generation'),
             resources: spy['resources'] == null ? null : decodeResources(_map(spy, 'resources')),
             ships: spy['ships'] == null ? null : decodeUnits(_map(spy, 'ships')),
             defenses: spy['defenses'] == null ? null : decodeUnits(_map(spy, 'defenses')),

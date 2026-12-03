@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../domain/events.dart';
 import '../../domain/fleet.dart';
 import '../../domain/game_data.dart';
+import '../../domain/raid.dart';
 import '../../domain/resources.dart';
 import '../format.dart';
 import '../game_controller.dart';
@@ -284,7 +285,7 @@ class _BaseCard extends StatelessWidget {
     final spec = controller.data.pirateBases.list[base.index];
     final secondary = theme.textTheme.bodySmall?.copyWith(color: Palette.textSecondary);
     final debris = base.debris.metal + base.debris.crystal;
-    final spy = base.spy;
+    final spy = currentSpy(base);
     final summary = [
       '${spec.systems} systèmes',
       if (!baseAvailable(base, now))
@@ -372,7 +373,7 @@ class _BaseDetail extends StatelessWidget {
     final spec = data.pirateBases.list[base.index];
     final secondary = theme.textTheme.bodySmall?.copyWith(color: Palette.textSecondary);
     final available = baseAvailable(base, now);
-    final spy = base.spy;
+    final spy = currentSpy(base);
     final probes = state.planet.count(UnitKind.espionageProbe);
     final recyclers = state.planet.count(UnitKind.recycler);
     final hasDebris = base.debris.metal + base.debris.crystal >= 1;
@@ -427,6 +428,13 @@ class _BaseDetail extends StatelessWidget {
             if (spy.defenses case final u?)
               Text(u.isEmpty ? 'Aucune défense' : _units(u, data), style: secondary),
             if (spy.ships == null) Text('Flotte inconnue (Espionnage 2)', style: secondary),
+            if (spy.tech case final t?)
+              Text(
+                'Technos : ${[for (final k in pirateTechKinds) '${data.tech(k).name} ${t[k] ?? 0}'].join(' · ')}',
+                style: secondary,
+              )
+            else
+              Text('Technos inconnues (Espionnage 6)', style: secondary),
           ],
           Wrap(
             alignment: WrapAlignment.end,

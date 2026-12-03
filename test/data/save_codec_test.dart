@@ -59,7 +59,7 @@ void main() {
             survivors: const {UnitKind.rocketLauncher: 3},
             survivorsUntil: t0.add(const Duration(hours: 12)),
             debris: const Resources(metal: 900, crystal: 300),
-            spy: SpyReport(at: t0, resources: const Resources(metal: 50)),
+            spy: SpyReport(at: t0, generation: 2, resources: const Resources(metal: 50)),
           ),
         ],
         effects: [
@@ -146,6 +146,7 @@ void main() {
     expect(base.destroyedUntil, isNull);
     expect(base.spy!.resources, const Resources(metal: 50));
     expect(base.spy!.ships, isNull);
+    expect(base.spy!.generation, 2);
     expect(b.debris, const Resources(metal: 1200, crystal: 400));
     final recycle = restored.state.pending.whereType<RecycleMission>().single;
     expect(recycle.recyclers, 3);

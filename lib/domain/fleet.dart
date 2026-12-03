@@ -12,9 +12,19 @@ import 'rules.dart';
 
 /// Ce qu'une sonde a rapporté d'une base (détail selon la technologie Espionnage).
 class SpyReport {
-  const SpyReport({required this.at, this.resources, this.ships, this.defenses, this.tech});
+  const SpyReport({
+    required this.at,
+    this.generation,
+    this.resources,
+    this.ships,
+    this.defenses,
+    this.tech,
+  });
 
   final DateTime at;
+
+  /// Génération de la base espionnée (null : sauvegarde antérieure, vaut 0).
+  final int? generation;
   final Resources? resources;
   final Map<UnitKind, int>? ships;
   final Map<UnitKind, int>? defenses;
@@ -67,7 +77,7 @@ class PirateBase {
     DateTime? Function()? survivorsUntil,
     DateTime? Function()? destroyedUntil,
     Resources? debris,
-    SpyReport? spy,
+    SpyReport? Function()? spy,
   }) => PirateBase(
     index: index,
     seed: seed,
@@ -78,8 +88,16 @@ class PirateBase {
     survivorsUntil: survivorsUntil == null ? this.survivorsUntil : survivorsUntil(),
     destroyedUntil: destroyedUntil == null ? this.destroyedUntil : destroyedUntil(),
     debris: debris ?? this.debris,
-    spy: spy ?? this.spy,
+    spy: spy == null ? this.spy : spy(),
   );
+}
+
+/// Rapport d'espionnage encore valable : aucun tant que la base est détruite (ou attend sa
+/// réapparition, appliquée paresseusement), ni s'il date d'une génération précédente.
+SpyReport? currentSpy(PirateBase b) {
+  final spy = b.spy;
+  if (spy == null || b.destroyedUntil != null) return null;
+  return (spy.generation ?? 0) == b.generation ? spy : null;
 }
 
 /// Crée les bases du catalogue si la partie n'en a pas encore.
@@ -113,6 +131,7 @@ PirateBase _respawned(PirateBase b, DateTime at) {
     survivors: () => null,
     survivorsUntil: () => null,
     destroyedUntil: () => null,
+    spy: () => null,
   );
 }
 
@@ -573,6 +592,7 @@ GameState _withBase(GameState s, PirateBase b) =>
       final units = baseUnits(s, base, at, rules);
       final report = SpyReport(
         at: at,
+        generation: base.generation,
         resources: level >= 1 ? baseStock(s, base, at, rules) : null,
         ships: level >= 2
             ? {
@@ -589,7 +609,7 @@ GameState _withBase(GameState s, PirateBase b) =>
         tech: level >= 6 ? baseTech(s, rules) : null,
       );
       return (
-        state: _withBase(s, base.copyWith(spy: report)),
+        state: _withBase(s, base.copyWith(spy: () => report)),
         next: back(m.ships, Resources.zero),
         report: null,
       );

@@ -96,7 +96,8 @@ Chaque lot est jouable seul ; V3a ne demande aucun trajet.
   survivants restent jusqu'à `rebuild_hours`. Débris en orbite de la base.
 - **Missions** (`FleetMission`, même id à l'aller et au retour) : attaque (combat, rapport
   dans Rapports → Raids), espionnage (sondes seules ; ressources dès Espionnage 1, flotte 2,
-  défenses 4, technos 6), recyclage du champ d'une base, **mise à l'abri** (durée au choix
+  défenses 4, technos de combat 6 ; le rapport vaut pour une génération : masqué dès la
+  destruction, effacé à la réapparition), recyclage du champ d'une base, **mise à l'abri** (durée au choix
   parmi `fleet.shelter_hours`, carburant d'un aller-retour vers la base la plus proche).
   **Rappel** à l'aller : retour en autant de temps que parcouru. Retour : vaisseaux et
   chargement déposés (au-delà du stockage possible). Une flotte détruite ne revient pas.

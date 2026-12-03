@@ -157,6 +157,7 @@ void main() {
     expect(high.ships, isNotNull);
     expect(high.defenses, isNotNull);
     expect(high.tech, isNotNull);
+    expect(high.generation, 0);
     final s = world(units: {UnitKind.lightFighter: 1, UnitKind.espionageProbe: 1});
     expect(send(s, MissionKind.spy, 1, {UnitKind.lightFighter: 1}).block, MissionBlock.noProbe);
   });
@@ -461,5 +462,21 @@ void main() {
       expect(r.state.bases[0].destroyedUntil, isNotNull);
       break;
     }
+  });
+
+  test('espionnage : rapport périmé après destruction et réapparition de la base', () {
+    final s = world(units: {UnitKind.espionageProbe: 1}, research: {TechKind.espionage: 6});
+    final out = send(s, MissionKind.spy, 1, {UnitKind.espionageProbe: 1});
+    final spied = advance(out.state, missions(out.state).single.dueAt, rules).state;
+    final base = spied.bases[1];
+    expect(currentSpy(base), isNotNull);
+    // Détruite : rapport masqué, y compris en attente de réapparition paresseuse.
+    final destroyed = base.copyWith(destroyedUntil: () => t0.add(const Duration(hours: 1)));
+    expect(currentSpy(destroyed), isNull);
+    // Rapport d'une génération précédente (ou ancien format sans génération).
+    expect(currentSpy(base.copyWith(generation: 1)), isNull);
+    final legacy = base.copyWith(spy: () => SpyReport(at: t0));
+    expect(currentSpy(legacy), isNotNull);
+    expect(currentSpy(legacy.copyWith(generation: 2)), isNull);
   });
 }
