@@ -108,6 +108,18 @@ jobs:
           echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/starmine.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/starmine.jks" >> "$GITHUB_ENV"
 
+      # versionName : le tag (v1.2.3 → 1.2.3) pour une release, sinon celui de pubspec.yaml.
+      # Obtainium compare le tag de la release au versionName installé.
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Build
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -116,13 +128,13 @@ jobs:
         run: >-
           flutter build apk --release
           --target-platform android-arm64
+          --build-name ${{ steps.version.outputs.version }}
           --build-number ${{ github.run_number }}
 
       - name: Renommage
         id: apk
         run: |
-          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
-          name="starmine-${version}-${{ github.run_number }}.apk"
+          name="starmine-${{ steps.version.outputs.version }}-${{ github.run_number }}.apk"
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
