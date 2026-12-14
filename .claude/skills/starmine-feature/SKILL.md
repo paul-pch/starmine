@@ -67,5 +67,6 @@ Ordre de travail. Chaque étape a sa vérification ; ne pas passer à la suivant
 - Mettre à jour la spec et, si le périmètre de version change, `00-vision-roadmap.md`.
 - Si une spec change, régénérer l'instantané `claude/specs-fonctionnelles.md` du projet
   claude.ai (concaténation de `docs/specs/[0-9]*.md`) : il sert à la refonte visuelle.
-- Proposer le tag à l'utilisateur (`git tag vX.Y.Z && git push origin vX.Y.Z`) : la session
-  ne peut pas pousser de tag.
+- Monter `version:` dans `pubspec.yaml` dans le dernier commit de l'évolution (mineure pour
+  une fonctionnalité, patch pour un correctif) : la CI crée alors le tag, l'APK et la release.
+  Une seule montée par évolution ; jamais sur un commit de format ou de lock.

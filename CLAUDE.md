@@ -18,7 +18,8 @@ flutter test test/balance/balance_report_test.dart   # mesure d'équilibrage, li
 ```
 
 CI (`.github/workflows/ci.yml`) : contrôle Dart pur de `lib/domain/`, analyze, tests, format,
-`pubspec.lock` à jour. APK seulement sur tag `v*` ou lancement manuel.
+`pubspec.lock` à jour. Release (tag `v<version>`, APK) quand la version de `pubspec.yaml`
+dépasse le dernier tag ; une version plus basse fait échouer la CI.
 
 ## Architecture
 
@@ -68,7 +69,11 @@ Trois couches, dépendances à sens unique : `domain` ← `data` ← `ui`.
   aléatoire passe par une graine stockée.
 - Push direct sur `main`, commits petits et thématiques, messages en français.
 - L'environnement de Claude n'a pas de SDK Flutter : la CI GitHub Actions est la seule
-  vérification (`tool/ci.sh wait` après chaque push). La session ne peut pas pousser de tag.
+  vérification (`tool/ci.sh wait` après chaque push). La session ne pousse pas de tag : la CI
+  les crée.
+- Version : `pubspec.yaml` fait foi (le numéro après `+` est ignoré, la CI met le numéro de
+  run). Le dernier commit d'une évolution la monte : mineure pour une fonctionnalité, patch
+  pour un correctif. Une release par évolution, pas par commit.
 - `pubspec.lock` est commité ; le code Drift (`*.g.dart`) n'est jamais commité.
 - UX mobile : toute mécanique non évidente a une infobulle au tap (`InfoButton`). Pas de
   Tooltip à l'appui long seul. Cibles tactiles ≥ 48 dp. L'image ne porte jamais d'information.

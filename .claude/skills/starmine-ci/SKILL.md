@@ -41,6 +41,7 @@ Puis commit « Format » ou correctif, push, `tool/ci.sh wait` à nouveau.
 
 ## Ce que la session ne peut pas faire
 
-- **Pousser un tag** (refusé par le proxy) : donner la commande à l'utilisateur.
-  Le job APK ne tourne que sur un tag `v*` ou un lancement manuel.
+- **Tags** : jamais poussés par la session. Le job Version compare `pubspec.yaml` au dernier
+  tag `v*` : plus haute → APK, tag et release ; égale → rien ; plus basse → échec. Le job APK
+  tourne aussi sur lancement manuel (artefact seul).
 - Manipuler les secrets de signature : c'est l'utilisateur qui les gère.
